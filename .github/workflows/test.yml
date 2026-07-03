@@ -10,6 +10,15 @@ on:
   pull_request:
     branches: [main, master]
   workflow_dispatch:
+    inputs:
+      # Sent by percy/cli's SDK regression fan-out. Accepted for dispatch
+      # compatibility but unused: these tests exercise the GraalJS scripts in
+      # a vm harness and never install @percy/cli.
+      branch:
+        description: CLI branch (ignored by this suite)
+        required: false
+        type: string
+        default: master
 
 jobs:
   test:
