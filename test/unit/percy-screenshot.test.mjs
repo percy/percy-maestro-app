@@ -478,3 +478,22 @@ test('outer catch: http.post throwing is caught and logged', () => {
   });
   assert.ok(logs.some((l) => l.includes('Error:') && l.includes('socket hangup')));
 });
+
+test('self-init: not-reachable banner prints PERCY_CLI_START_ERROR when set', () => {
+  const { output, logs } = runScript('screenshot', {
+    platform: 'android',
+    env: { SCREENSHOT_NAME: 'home', PERCY_SESSION_ID: 's', PERCY_CLI_START_ERROR: 'invalid token' },
+    http: { get: [THROW(new Error('refused'))] },
+  });
+  assert.equal(output.percyEnabled, false);
+  assert.ok(logs.some((l) => l.includes('Percy CLI failed to start: invalid token')));
+});
+
+test('self-init: not-reachable banner falls back to the generic hint', () => {
+  const { logs } = runScript('screenshot', {
+    platform: 'android',
+    env: { SCREENSHOT_NAME: 'home', PERCY_SESSION_ID: 's' },
+    http: { get: [THROW(new Error('refused'))] },
+  });
+  assert.ok(logs.some((l) => l.includes('most likely failed to start')));
+});

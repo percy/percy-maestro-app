@@ -4,6 +4,12 @@ All notable changes to `@percy/maestro-app` are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- **`percy/scripts/percy-healthcheck.js`, `percy-prepare-screenshot.js`, `percy-screenshot.js`** — when the Percy CLI is not reachable, the DISABLED banner now says the CLI most likely failed to start (plan limit reached or invalid `PERCY_TOKEN`) and to check the CLI logs, instead of only "not reachable". If the host passes the CLI's start error as `PERCY_CLI_START_ERROR`, the banner prints it. (PER-11833)
+
 ## [1.1.0-beta.1] — 2026-06-25
 
 Second pre-release of the `1.1.0` self-hosted line. No customer-facing behaviour change over `1.1.0-beta.0` — this is a release-hygiene bump that completes the RELEASING.md "Bump checklist" the `beta.0` cut had left partially applied.

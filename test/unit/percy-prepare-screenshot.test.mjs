@@ -144,3 +144,22 @@ test('outer catch: percyEnabled probe throwing still leaves the fallback path se
   assert.equal(output.percyScreenshotPath, 'with_error');
   assert.ok(logs.some((l) => l.includes('prepare-screenshot error:')));
 });
+
+test('inline healthcheck: not-reachable banner prints PERCY_CLI_START_ERROR when set', () => {
+  const { output, logs } = runScript('prepare', {
+    platform: 'ios',
+    env: { SCREENSHOT_NAME: 'x', PERCY_CLI_START_ERROR: 'plan limit reached' },
+    http: { get: [THROW(new Error('refused'))] },
+  });
+  assert.equal(output.percyEnabled, false);
+  assert.ok(logs.some((l) => l.includes('Percy CLI failed to start: plan limit reached')));
+});
+
+test('inline healthcheck: not-reachable banner falls back to the generic hint', () => {
+  const { logs } = runScript('prepare', {
+    platform: 'ios',
+    env: { SCREENSHOT_NAME: 'x' },
+    http: { get: [THROW(new Error('refused'))] },
+  });
+  assert.ok(logs.some((l) => l.includes('most likely failed to start')));
+});
