@@ -110,3 +110,33 @@ test('throw BEFORE server var assigned → ternary falls back to default server'
   assert.equal(output.percyEnabled, false);
   assert.ok(logs.some((l) => l.includes('not reachable at http://percy.cli:5338')));
 });
+
+test('not-reachable banner without PERCY_CLI_START_ERROR → generic start-failure hint', () => {
+  const { logs } = runScript('healthcheck', {
+    platform: 'ios',
+    http: { get: [THROW(new Error('ECONNREFUSED'))] },
+  });
+  assert.ok(logs.some((l) => l.includes('most likely failed to start (e.g. plan limit reached or invalid PERCY_TOKEN)')));
+  assert.ok(logs.some((l) => l.includes('Check the Percy CLI logs')));
+});
+
+test('not-reachable banner with PERCY_CLI_START_ERROR → prints the host-supplied reason', () => {
+  const { output, logs } = runScript('healthcheck', {
+    platform: 'ios',
+    env: { PERCY_CLI_START_ERROR: 'This organization has exceeded the limits of the Percy BrowserStack plan.' },
+    http: { get: [THROW(new Error('ECONNREFUSED'))] },
+  });
+  assert.equal(output.percyEnabled, false);
+  assert.ok(logs.some((l) => l === '[percy]  Percy CLI failed to start: This organization has exceeded the limits of the Percy BrowserStack plan.'));
+  assert.ok(!logs.some((l) => l.includes('most likely failed to start')), 'generic hint replaced by the real reason');
+});
+
+test('PERCY_CLI_START_ERROR is not printed when the healthcheck passes', () => {
+  const { output, logs } = runScript('healthcheck', {
+    platform: 'android',
+    env: { PERCY_CLI_START_ERROR: 'stale' },
+    http: { get: [OK_RESPONSE({})] },
+  });
+  assert.equal(output.percyEnabled, true);
+  assert.ok(!logs.some((l) => l.includes('stale')));
+});
