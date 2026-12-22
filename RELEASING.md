@@ -57,10 +57,10 @@ Publishing is **driven by GitHub Releases**, not by running `npm publish` by han
 
 ## Auth
 
-- **Publish from CI, not a laptop.** The Release workflow authenticates to npm with `NODE_AUTH_TOKEN`, sourced from the `NPM_TOKEN` repository secret. This matches the publish setup across Percy SDK repos (e.g. `cli`).
-- **`NPM_TOKEN` must be an automation/granular token** with publish rights to the `@percy` scope. Automation tokens bypass the interactive 2FA-on-publish prompt, which is what lets CI publish unattended.
-- **Keep 2FA enabled on the human npm account** (`npm profile enable-2fa auth-only`) so the account that mints the token stays protected. CI publishes with the automation token, not your personal login.
-- **Never publish from a laptop** with the token. Rotate `NPM_TOKEN` if it is ever exposed.
+- **Publish from CI, not a laptop.** The Release workflow authenticates to npm with [Trusted Publishing](https://docs.npmjs.com/trusted-publishers) (GitHub OIDC), so no npm token is stored in the repo. This matches the publish setup across Percy SDK repos (e.g. `cli`).
+- **npm needs a trusted publisher for `@percy/maestro-app`**: GitHub Actions, `percy` / `percy-maestro-app` / `release.yml`, no environment, "Allow npm publish" ticked. A `404 on PUT` during publish means it is missing or doesn't match the workflow.
+- **Provenance is attached automatically** to every CI publish, linking the tarball to the commit and workflow run.
+- **Keep 2FA enabled on the human npm account** (`npm profile enable-2fa auth-only`). Changing trusted-publisher settings requires it.
 
 ## Rollback
 
