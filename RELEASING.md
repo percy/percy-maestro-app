@@ -43,9 +43,9 @@ Anything else is a `files` whitelist mistake — fix it before continuing.
 
 `1.0.0` is effectively permanent — npm's unpublish window closes at 72 hours and is blocked outright if any consumer has installed the version. Every release goes through a beta soak first.
 
-Publishing is **driven by GitHub Releases**, not by running `npm publish` by hand. The `.github/workflows/release.yml` workflow fires on `release: published`, runs the content audit, then publishes. It routes by tag name: a tag containing `-beta` (or `-rc`) publishes to the `beta` dist-tag; a clean `vX.Y.Z` tag publishes to `latest`. You never type `npm publish` — you cut a Release and the workflow does it.
+Publishing is **driven by GitHub Releases**, not by running `npm publish` by hand. The `.github/workflows/release.yml` workflow fires on `release: published`, runs the content audit, then publishes. It picks the dist-tag from the `package.json` version: `X.Y.Z-beta.N` publishes to `beta`, `X.Y.Z-rc.N` to `rc`, and a clean `X.Y.Z` to `latest`. You never type `npm publish` — you cut a Release and the workflow does it.
 
-1. Publish `X.Y.Z-beta.N`: push the bump commit, then create a GitHub Release tagged `vX.Y.Z-beta.N`. The Release workflow detects the `-beta` suffix and runs `npm publish --tag beta --access public`, keeping the artifact off `latest` — consumers must opt in via `@beta`.
+1. Publish `X.Y.Z-beta.N`: push the bump commit, then create a GitHub Release tagged `vX.Y.Z-beta.N`. The Release workflow reads the `-beta` version and runs `npm publish --tag beta --access public`, keeping the artifact off `latest` — consumers must opt in via `@beta`.
 
 2. From a fresh scratch directory with no local link, install `@percy/maestro-app@beta` and confirm the installed file tree matches the offline-tarball install byte-for-byte. This catches `files`-whitelist or scope-permission bugs that local installs miss.
 
@@ -53,7 +53,7 @@ Publishing is **driven by GitHub Releases**, not by running `npm publish` by han
 
 4. Soak the beta on the registry for **48–72 hours minimum** before promoting. Iterate `beta.1`, `beta.2` if anything breaks — non-binding.
 
-5. Promote to the clean `X.Y.Z` (no `-beta` suffix) by bumping the three places in the checklist above, pushing, and cutting a GitHub Release tagged `vX.Y.Z`. With no `-beta` suffix the workflow runs `npm publish --access public` (no `--tag`), so `latest` is set automatically. We deliberately publish a fresh `X.Y.Z` rather than `npm dist-tag add @beta.N latest` so the canonical install resolves to a clean semver string.
+5. Promote to the clean `X.Y.Z` (no `-beta` suffix) by bumping the three places in the checklist above, pushing, and cutting a GitHub Release tagged `vX.Y.Z`. With no prerelease suffix the workflow runs `npm publish --tag latest --access public`. We deliberately publish a fresh `X.Y.Z` rather than `npm dist-tag add @beta.N latest` so the canonical install resolves to a clean semver string.
 
 ## Auth
 

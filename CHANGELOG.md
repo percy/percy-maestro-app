@@ -4,6 +4,15 @@ All notable changes to `@percy/maestro-app` are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0-beta.2] — 2026-12-29
+
+Third pre-release of the `1.1.0` line. No customer-facing behaviour change over `1.1.0-beta.1` — this release moves npm publishing to Trusted Publishing.
+
+### Changed
+
+- **`.github/workflows/release.yml`** — publishes with npm Trusted Publishing (GitHub OIDC) instead of the `NPM_TOKEN` secret; provenance is attached automatically. The dist-tag now comes from the `package.json` version (`X.Y.Z-beta.N` → `beta`, `X.Y.Z-rc.N` → `rc`, clean → `latest`) instead of the Git tag name.
+- **`percy/scripts/percy-screenshot.js`** — `clientInfo` bumps to `percy-maestro-app/1.1.0-beta.2`.
+
 ## [1.1.0-beta.1] — 2026-06-25
 
 Second pre-release of the `1.1.0` self-hosted line. No customer-facing behaviour change over `1.1.0-beta.0` — this is a release-hygiene bump that completes the RELEASING.md "Bump checklist" the `beta.0` cut had left partially applied.
