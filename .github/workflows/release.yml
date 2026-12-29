@@ -1,8 +1,8 @@
 name: Release
 
 # Publishes @percy/maestro-app to npm when a GitHub Release is published.
-# Mirrors cli/.github/workflows/release.yml (token auth via NODE_AUTH_TOKEN).
-# Pre-release tags (vX.Y.Z-beta.N) go to the `beta` dist-tag; clean semver -> `latest`.
+# Authenticates with npm Trusted Publishing (GitHub OIDC); no npm token is stored.
+# Prerelease versions (X.Y.Z-beta.N) go to their prerelease dist-tag (`beta`); clean semver -> `latest`.
 on:
   release:
     types: [published]
@@ -10,6 +10,11 @@ on:
 jobs:
   publish:
     runs-on: ubuntu-latest
+    # npm Trusted Publishing (OIDC): the job proves its identity with a short-lived
+    # GitHub OIDC token, so no NPM_TOKEN is stored.
+    permissions:
+      contents: read
+      id-token: write
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -21,12 +26,25 @@ jobs:
       - name: Verify tarball contents
         run: bash .github/scripts/verify-pack.sh
 
+      # Trusted Publishing needs npm 11 (Node >= 22.14); install/build above keep Node 20
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          registry-url: 'https://registry.npmjs.org'
+      # Trusted Publishing needs npm >= 11.5.1; don't rely on the version bundled with Node
+      - name: Update npm
+        run: |
+          npm install -g npm@^11.5.1
+          npm --version
+      # npm 11 rejects prereleases without an explicit tag; the dist-tag is derived from the version below
       - name: Publish
         run: |
-          if [[ "${GITHUB_REF_NAME}" == *-beta* || "${GITHUB_REF_NAME}" == *-rc* ]]; then
-            npm publish --tag beta --access public
-          else
-            npm publish --access public
+          VERSION="$(node -p "require('./package.json').version")"
+          TAG=latest
+          if [[ "$VERSION" == *-* ]]; then
+            TAG="${VERSION#*-}"; TAG="${TAG%%.*}"
+            # npm rejects semver-like tags (1.0.0-0 -> "0"); a prerelease never takes latest
+            if [[ ! "$TAG" =~ ^[a-z][a-z0-9-]*$ || "$TAG" == latest ]]; then TAG=beta; fi
           fi
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          # Authenticates via OIDC (Trusted Publishing); provenance is attached automatically
+          npm publish --tag "$TAG" --access public
